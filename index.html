@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>小炉单 · 烘焙接龙助手 体验版</title>
+<style>:root{--bg:#f6f4ed;--ink:#282c24;--muted:#696e64;--paper:#fffefa;--line:#e7e5dc;--orange:#ae4523;--green:#285848;--pale:#ecf3ec;--sans:"Microsoft YaHei UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+button,.actions,.brand,.line,.offline,.name,h2,.eyebrow,.packing label,.tag,.pname{display:flex;align-items:center}
+button{justify-content:center;gap:7px;cursor:pointer;white-space:nowrap;border:1px solid #dcdcd1;background:var(--paper);padding:0 14px;min-height:38px;border-radius:10px;font-size:13px;font-weight:600;transition:background .12s,border-color .12s}
+button:hover{background:#f1eee3;border-color:#a8ad9f}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,textarea:focus,input:focus{outline:3px solid #e7b18b80;outline-offset:1px}
+button.primary,.primary:hover{background:var(--orange);border-color:var(--orange);color:white}
+button.dark,.dark:hover{background:#244e41;color:white;border-color:#244e41}
+.dark:hover,.primary:hover{filter:brightness(1.12)}
+button.light,button.text,button.icon{background:none;border-color:transparent}
+button.icon{width:32px;min-height:32px;color:var(--muted);padding:0}
+button.light:hover,button.icon:hover{background:#ebebe1}
+button.text{padding:0;min-height:24px;color:var(--green)}
+button.text:hover{color:var(--orange)}
+svg.i{width:17px;height:17px;flex-shrink:0}
+.wrap{width:min(1136px,92%);margin:auto}
+.line{justify-content:space-between;gap:10px;flex-wrap:wrap}
+.actions{gap:10px;flex-wrap:wrap}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header .line{min-height:76px}
+.brand{font-size:22px;font-weight:800;gap:11px;letter-spacing:1px}
+.brand small{color:var(--muted);font-size:14px;font-weight:400;letter-spacing:1px;border-left:1px solid #dadbd1;padding-left:16px;margin-left:4px}
+.offline{font-size:12px;color:var(--green);gap:7px;margin-right:10px}
+.offline:before{content:"";width:7px;height:7px;background:#518969;border-radius:50%}
+.heading{margin:30px 0 22px}
+.eyebrow{font-size:12px;font-weight:600;color:var(--muted);gap:10px}
+#mode{padding:2px 9px;border-radius:5px;background:#f6e3cb;color:#8c491f}
+#mode.live{background:#dee9dc;color:#2b604a}
+h1,h2,h3,p{margin:0}
+.name{gap:9px;margin-top:6px}
+h1{font-size:29px;line-height:1.45;overflow-wrap:anywhere;letter-spacing:.4px}
+h2{font-size:19px;gap:9px}
+h2 svg.i{width:21px;height:21px;color:var(--orange)}
+h3{font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0, .87fr) minmax(0, 1.13fr);gap:20px;align-items:start}
+.card{background:var(--paper);border-radius:20px;border:1px solid var(--line);padding:25px 27px;box-shadow:0 3px 6px #3c391805}
+.tip,.sumtip,#storage,footer,.muted{color:var(--muted);font-size:13px}
+.tip{margin:10px 0 14px}
+textarea,input:not([type=checkbox]){width:100%;border:1px solid #dcded5;border-radius:11px;background:#fbfbf6;padding:9px 12px;display:block}
+textarea#raw{padding:11px 15px;height:194px;line-height:28px;font-size:15px;resize:vertical;background:repeating-linear-gradient(transparent 0,transparent 27px,#efefe6 27px,#efefe6 28px) 0 10px,#fcfcf7;min-height:110px}
+.after{margin-top:9px;font-size:13px;color:var(--green)}
+#status.bad,.warn,#partial,#problem{color:#a8391d}
+.dash{border-top:1px dashed #dadccf;margin:17px 0 15px}
+#tags{display:flex;gap:7px 9px;flex-wrap:wrap;margin:12px 0 15px}
+.tag{gap:7px;border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:13px;overflow-wrap:anywhere}
+.tag b,.code{font-family:Arial,sans-serif;color:var(--orange)}
+.tag span{color:var(--muted)}
+.wide{width:100%;background:var(--pale);color:var(--green);border-color:transparent}
+.result{align-self:stretch;display:flex;flex-direction:column}
+.stats{display:grid;grid-template-columns:1fr 1fr 1.28fr;gap:0;padding:22px 0;border-radius:14px;background:#234c40;margin:20px 0 12px;color:#dce7da;font-size:13px}
+.stats div{padding:0 15px 0 23px;min-width:0}
+.stats div+div{border-left:1px solid #ffffff33}
+.stats b{display:block;font:600 33px/1.15 Arial,sans-serif;letter-spacing:-.6px;color:#fffdf1;margin-top:6px;overflow-wrap:anywhere}
+.stats div:last-child b{color:#ffce92}
+.stats b.long{font-size:21px}
+.product,.packing{display:grid;gap:14px;align-items:center;overflow-wrap:anywhere}
+.product{grid-template-columns:minmax(0,1.7fr) minmax(50px,.9fr) minmax(65px,.7fr);min-height:70px;border-bottom:1px solid var(--line)}
+.product span:last-child,.product>strong:last-child,.packing span:last-child,.packing>strong:last-child{text-align:right}
+.thead{font-size:12px;color:var(--muted);min-height:43px}
+.pname{gap:11px;min-width:0}
+.code{display:grid;place-items:center;background:#f9e5d1;width:34px;height:34px;flex:none;border-radius:10px;font-weight:bold}
+.t1 .code{background:#e2ecdf;color:#366548}
+.t2 .code{background:#f8eccc;color:#865c28}
+.t3 .code{background:#eae4f3;color:#725280}
+.pname small{display:block;color:var(--muted);font-size:12px}
+.qty{display:flex;align-items:center;gap:10px}
+.qty b{min-width:17px}
+.qty i{height:6px;background:#f0efe9;flex-grow:1;border-radius:6px;overflow:hidden}
+.qty em{height:100%;display:block;border-radius:6px;background:#d97c48}
+.t1 .qty em{background:#729579}.t2 .qty em{background:#d7ae4d}.t3 .qty em{background:#9988ad}
+.sumtip{margin-top:auto;padding:17px 0 0;font-size:12px}
+#content .title{font-size:15px;color:var(--green);font-weight:bold}
+@media(min-width:951px){.source{min-height:583px;display:flex;flex-direction:column}.source .dash{margin-top:auto}.after{margin-bottom:16px}}
+.pack{margin-top:20px}
+.count{background:var(--pale);color:var(--green);border-radius:20px;padding:2px 10px;font-size:12px;margin-left:3px;font-weight:500}
+.packing{grid-template-columns:44px 1.1fr 3.1fr 1.45fr .98fr;border-bottom:1px solid var(--line);padding:14px 4px}
+.packing.thead{padding:11px 4px;margin-top:12px}
+.packing small{display:block;color:var(--muted)}
+.packing label{cursor:pointer}
+.packing input{margin:0;width:18px;height:18px;accent-color:var(--green);cursor:pointer}
+.packing.done{background:var(--pale);color:#5d7065}
+.packing:last-child{border:0}
+.empty{text-align:center;padding:35px 0;color:var(--muted)}
+footer{padding:19px 0 32px;font-size:12px}
+#storage{font-size:12px}
+.warn,#partial,.banner{font-size:13px;background:#fff0df;padding:10px 14px;border-radius:10px;margin-top:10px}
+.warn{max-height:195px;overflow:auto}
+.warn button{font-size:13px;text-align:left;display:block;border:0;background:none;padding:4px 0;min-height:0;text-decoration:underline;white-space:normal;overflow-wrap:anywhere}
+.banner{background:#f7e7cf;color:#763e1c;margin:0 0 17px}
+dialog{background:var(--paper);color:var(--ink);border:0;border-radius:18px;padding:25px;width:min(92vw,530px);max-height:88vh;box-shadow:0 15px 50px #162d2426}
+dialog::backdrop{background:#182d2366;backdrop-filter:blur(3px)}
+#content{margin:16px 0 0;display:grid;gap:12px;font-size:14px}
+#content p{overflow-wrap:anywhere;white-space:pre-line}
+#content label{display:grid;gap:6px;font-weight:600}
+#problem{font-size:13px;margin-top:9px}
+.modalactions{justify-content:flex-end;padding-top:13px}
+#editor{display:grid;gap:9px}
+.editrow{display:grid;grid-template-columns:20px 1.6fr 1fr 34px;gap:8px;align-items:center}
+.editrow input{min-width:0}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:10;background:#172e26;border-radius:12px;color:white;padding:10px 18px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media(max-width:950px){.grid{grid-template-columns:1fr}.wrap{width:min(700px,92%)}.stats{padding:17px 0}.card{padding:21px}.heading{margin:21px 0}.product{min-height:61px}.product.thead{min-height:42px}.pack{margin-top:16px}.grid{gap:16px}}
+@media(max-width:620px){
+header .line{min-height:64px}.brand small,.offline{display:none}.brand{font-size:20px}.brand svg{width:37px;height:37px}
+button{padding:0 9px;font-size:12px;gap:5px;min-height:36px}.actions{gap:5px}.heading .actions{margin-top:3px}.card{padding:18px 15px;border-radius:15px}h1{font-size:25px}h2{font-size:17px}
+.stats{font-size:12px;margin:16px 0 9px}.stats b{font-size:25px}.stats b.long{font-size:16px}.stats div{padding:0 10px}
+.product{gap:7px;grid-template-columns:minmax(0,1.65fr) minmax(35px,.75fr) minmax(53px,.68fr)}
+.pname,.qty{gap:6px}.code{width:27px;height:27px;border-radius:7px}
+.packing{grid-template-columns:25px 1fr auto;gap:4px 9px}.packing.thead,.packing small{display:none}.packing label{grid-row:1/4}.packing .goods,.packing .note{grid-column:2/4}.packing strong{grid-area:1/3}.packing .note{font-size:12px;color:var(--muted)}
+.pack .actions{margin:4px 0 7px}.pack>.line{display:grid}dialog{padding:18px}.editrow{gap:5px}
+}
+@media print{
+@page{margin:14mm}
+header,button,footer,.source,.banner,#mode,#version,.eyebrow,.sumtip,dialog,#toast,.qty i,.packing small{display:none!important}
+body,.card,.stats{background:white!important;color:black!important}
+.wrap{width:100%}.card{border:0;box-shadow:none;padding:0}.heading{margin:0 0 14px}.grid{display:block}
+.stats{padding:10px 0;margin:9px 0;border:1px solid #888}.stats b,.stats div:last-child b{color:black;font-size:21px}.result{display:block}.packing,.product{break-inside:avoid}
+.packing{display:grid;grid-template-columns:34px 1.1fr 3fr 1.45fr .95fr;padding:7px 0;gap:10px;font-size:12px}.packing.thead{display:grid}
+.packing .goods,.packing .note,.packing strong,.packing label{grid-area:auto}.packing label:before{content:"□";font-size:18px}.packing.done label:before{content:"☑"}.packing input{display:none}
+.product,.product.thead{min-height:35px}.pname small{display:inline-block;margin-left:10px}.code{height:auto}.pack{margin-top:20px}.pack>.line{display:flex}
+body.blocked main{display:none}body.blocked:before{content:"请先完成订单核对，再打印清单。"}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap line">
+<div class="brand"><svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#bd4e2a"/><path d="M12 34V23C4 17 13 8 24 8s20 9 12 15v11q0 4-4 4H16q-4 0-4-4" fill="#fff1d4"/><path d="M18 14l-3 4m10-5-3 4m10-3-3 4" stroke="#ea9756" stroke-width="2.4" stroke-linecap="round"/><path d="M18 25v1m12-1v1m-9 4q3 3 6 0" stroke="#69311f" stroke-width="2.5" stroke-linecap="round"/></svg>小炉单<small>烘焙接龙助手</small></div>
+<div class="actions"><span class="offline">本机离线运行</span><button id="help" class="light"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3v.2M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Z"/></svg>使用说明</button></div>
+</div></header>
+<main class="wrap">
+<div class="heading line">
+<div class="batch"><div class="eyebrow"><span id="mode"></span><span id="version">体验版</span></div><div class="name"><h1 id="session"></h1><button id="rename" class="icon" title="修改批次名" aria-label="修改批次名"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M15 5l4 4m-16 12 5-1L21 7a2.9 2.9 0 0 0-4-4L4 16Z"/></svg></button></div></div>
+<div class="actions">
+
+<button id="start" class="dark"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>新建批次</button></div>
+</div>
+<aside class="banner">体验版可修改下方示例，每次最多 3 行。完整版可自定义菜单、保存进度、导出表格及打印，单批最多 500 行。</aside>
+<section class="grid">
+<div class="card source">
+<div class="line"><h2><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 3h6v4H9ZM8 5H4v16h16V5h-4M8 12h8M8 16h5"/></svg>接龙原文</h2><button class="text" id="erase">清空</button></div>
+<div class="tip">一人一行，昵称后留空格。可写编号或完整品名。</div>
+<textarea id="raw" spellcheck="false" autocomplete="off" aria-label="接龙原文" placeholder="小林 A2 B1&#10;小雨 海盐卷2 | 17点取"></textarea>
+<div class="line after"><span id="status" aria-live="polite"></span><button id="example" class="text">载入示例</button></div>
+<div class="warn" id="warnings" hidden></div>
+<div class="dash"></div><div class="line"><h3>本批菜单</h3></div>
+<div id="tags"></div>
+<button id="invitation" class="wide"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 9h12v12H9ZM15 5V3H3v12h2"/></svg>复制开团文案</button>
+</div>
+<div class="card result">
+<div class="line"><h2><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2l10 5v10l-10 5-10-5V7Zm0 20V12l10-5M2 7l10 5M7 5l10 5v4"/></svg>备货汇总</h2><button id="take" class="text"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 9h12v12H9ZM15 5V3H3v12h2"/></svg>复制备货单</button></div>
+<div class="stats"><div>有效订单<b id="orders"></b></div><div>备货件数<b id="units"></b></div><div>应收合计<b id="total"></b></div></div>
+<div id="partial" hidden>暂计已识别订单。请处理原文中所有待核对行。</div>
+<div class="product thead"><span>品名 / 单价</span><span>数量</span><span>小计</span></div>
+<div id="stock"></div>
+<p class="sumtip" id="sumtip"></p>
+</div>
+</section>
+<section class="card pack">
+<div class="line"><h2><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6l2 2 4-5M3 15l2 2 4-5m3-6h9m-9 9h9"/></svg>分装清单<span class="count" id="progress"></span></h2>
+<div class="actions"></div></div>
+<div class="packing thead"><span>装袋</span><span>顾客</span><span>商品明细</span><span>备注</span><span>应收</span></div>
+<div id="rows"></div>
+</section>
+<footer class="line"><span>小炉单 &nbsp; v1.0 &nbsp; · &nbsp; 本页不联网，不读取群聊，不处理收款。</span><span id="storage"></span></footer>
+</main>
+<dialog id="dialog" aria-labelledby="dtitle">
+<div class="line"><h2 id="dtitle"></h2><button id="close" class="icon" aria-label="关闭"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+<div id="content"></div><div id="problem" role="alert"></div>
+<div class="actions modalactions"><button id="cancel">取消</button><button class="primary" id="confirm">确定</button></div>
+</dialog>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+function money(n) {
+  return '¥' + (n % 100 === 0 ? String(n / 100) : (n / 100).toFixed(2))
+}
+function cents(s) {
+  const a = String(s).trim()
+  if (!/^\d{1,5}(?:\.\d{1,2})?$/.test(a)) return null
+  const [whole, frac = ''] = a.split('.')
+  return Number(whole) * 100 + Number(frac.padEnd(2, '0'))
+}
+function norm(s) {return s.normalize('NFKC').trim()}
+function codeAt(i) {return String.fromCharCode(65 + i)}
+function menuCheck(menu) {
+  if (!Array.isArray(menu) || !menu.length || menu.length > 26) return '菜单需要 1 至 26 款商品'
+  const used = new Set()
+  for (let i = 0; i < menu.length; i++) {
+    const m = menu[i], head = '第 ' + (i+1) + ' 款'
+    if (!m || typeof m.name !== 'string' || !/^[\p{L}\d·_-]{1,20}$/u.test(m.name) || norm(m.name)!==m.name || /^[a-z]$/i.test(m.name) || /^\d+$/.test(m.name)) return head + '请用 1–20 字的品名，勿用空格、纯数字或单个英文字母'
+    const key = m.name.toUpperCase()
+    if (/^[A-Z]\d+(?:个|件|份|盒|袋|条|包|只)?$/.test(key)) return head + '品名与编号下单格式冲突，请换名'
+    if (used.has(key)) return head + '品名重复了'
+    used.add(key)
+    if (!Number.isSafeInteger(m.price) || m.price < 0 || m.price > 9999999) return head + '请填 0 至 99999.99 元，最多两位小数'
+  }
+  return ''
+}
+function tally(raw, menu) {
+  const map = new Map()
+  menu.forEach((m,i)=>{ map.set(m.name.toUpperCase(),i); map.set(codeAt(i),i) })
+  const lines = [], names = new Map()
+  raw.split(/\r\n?|\n/).forEach((original,idx)=>{
+    let s=norm(original)
+    if(!s || s==='#接龙') return
+    const row={line:idx+1, items:Array(menu.length).fill(0), amount:0, count:0}
+    lines.push(row)
+    s=s.replace(/^\d{1,4}[.、)．]\s*/,'')
+    const who = s.match(/^([^\s:，,;|、]{1,30})(?:\s*:\s*|\s+)(.+)$/u)
+    if (!who || /^(?:示例|例|例如|接龙|例子|格式|[例示]范|#接龙)$/u.test(who[1])) {
+      row.error='按「昵称 A2 B1」填写，去掉标题和示例';return
+    }
+    row.name=who[1]
+    const k=row.name.toUpperCase()
+    if (/^[A-Z][+*×]?\d+(?:个|件|份|盒|袋|条|包|只)?$/.test(k) || menu.some(m=>k.startsWith(m.name.toUpperCase()) && /^[+×*]?\d+(?:个|件|份|盒|袋|条|包|只)?$/.test(k.slice(m.name.toUpperCase().length)))) { row.error='这一行可能缺少昵称，请在商品前加昵称';return }
+    if (!names.has(k)) names.set(k,[])
+    names.get(k).push(row)
+    const parts=who[2].split('|')
+    if(parts.length > 2 || (parts.length===2 && (!parts[1].trim() || parts[1].length > 60))) {row.error='备注请放在一个 | 后，最多 60 字';return}
+    row.note=(parts[1]||'').trim()
+    const order=parts[0].trim()
+    if (!order || /^[,;、]|[,;、]$|[,;、]\s*[,;、]/.test(order)) {row.error='请检查商品和分隔符';return}
+    const entries=order.split(/[\s,;、]+/u)
+    for(const text of entries){
+      const token=text.toUpperCase()
+      let key,qty
+      const explicit=token.match(/^(.+?)[×*+](\d+)(?:个|件|份|盒|袋|条|包|只)?$/u)
+      const plain=token.match(/^(.+?)(\d+)(?:个|件|份|盒|袋|条|包|只)?$/u)
+      if (explicit){key=explicit[1];qty=explicit[2]}
+      else if (plain && !map.has(token)){
+        key=plain[1];qty=plain[2]
+        if(menu.some(m=>{const k=m.name.toUpperCase();return k!==key&&token.startsWith(k)&&/^\d+(?:个|件|份|盒|袋|条|包|只)?$/.test(token.slice(k.length))})){
+          row.error='品名和数量有歧义，请改用编号';return
+        }
+      }
+      if(!map.has(key) || !qty) {row.error='「'+text.slice(0,22)+'」请核对品名和数量，可改用编号如 A2';return}
+      const i=map.get(key), n=Number(qty)
+      if(!/^[1-9]\d{0,2}$/.test(qty)){row.error='数量请填 1 至 999 的整数';return}
+      if(row.items[i]) {row.error='同一行内 '+codeAt(i)+' 重复，请合并数量';return}
+      row.items[i]=n
+      row.count+=n
+      row.amount+=n*menu[i].price
+    }
+  })
+  names.forEach(group=>{
+    if(group.length>1)group.forEach(r=>r.error='昵称重复，请合并或为不同顾客改名')
+  })
+  const ok=[], errors=[], totals=menu.map(()=>0)
+  let amount=0, count=0
+  for (const r of lines){
+    if(r.error){errors.push(r);continue}
+    ok.push(r)
+    amount+=r.amount;count+=r.count
+    r.items.forEach((n,i)=>{totals[i]+=n})
+  }
+  return {ok,errors,totals,amount,count,rows:lines.length}
+}
+function orderText(r, menu){
+  return r.items.map((n,i)=>n?menu[i].name+' × '+n:'').filter(Boolean).join('、')
+}
+
+const $=id=>document.getElementById(id)
+const MAX=3
+const demoMenu=()=>[{name:'海盐卷',price:800},{name:'原味贝果',price:1200},{name:'肉桂卷',price:1600},{name:'奶香吐司',price:2200}]
+const demoRaw=['1. 小禾 A2 B1','2. 阿茶 海盐卷3，肉桂卷1','3. 柚子 B2 D1 | 17点取','4. 林林 A2 C1','5. 安安 B1 C1 D1','6. 阿满 A1 B2'].slice(0,MAX).join('\n')
+let menu=demoMenu(), demo=true, title='周六面包预订', summary, packed=new Set(),dirty=false,timer,lock=false
+function el(t,cls,str){const x=document.createElement(t);if(cls)x.className=cls;if(str!==undefined)x.textContent=str;return x}
+function action(str,fn,cls){const b=el('button',cls,str);b.onclick=fn;return b}
+function field(value,max,label){const f=el('input');f.type='text';f.value=value;f.maxLength=max;f.setAttribute('aria-label',label);return f}
+function toast(str){$('toast').textContent=str;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),3000)}
+function modal(head,nodes,ok,fn){
+  $('dtitle').textContent=head;$('problem').textContent=''
+  $('content').replaceChildren(...nodes)
+  $('cancel').hidden=!fn
+  $('confirm').textContent=ok||'知道了'
+  $('confirm').onclick=()=>{const err=fn&&fn(); if(err){$('problem').textContent=err;return} $('dialog').close()}
+  $('dialog').showModal()
+}
+$('cancel').onclick=$('close').onclick=()=>$('dialog').close()
+const para=(s,cls)=>el('p',cls,s)
+function ask(head,txt,label,fn){modal(head,[para(txt)],label,()=>{fn()})}
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);toast('已复制，可以粘贴了')}
+  catch{const t=el('textarea');t.value=text;t.rows=9;t.readOnly=true;modal('请手动复制',[t]);t.focus();t.select()}
+}
+function lineKey(r){return JSON.stringify([r.name,r.items,r.note])}
+function updateProgress(){
+  $('progress').textContent='已装 '+packed.size+' / '+summary.ok.length
+  $('storage').textContent=MAX===3?'体验版不保存进度。':(dirty?'进度未保存，关闭前请先存档。':'请自行保管含订单的存档和表格。')
+}
+function selectLine(n){
+  const box=$('raw'),lines=box.value.split('\n'),start=lines.slice(0,n-1).reduce((len,v)=>len+v.length+1,0)
+  box.focus();box.setSelectionRange(start,start+lines[n-1].length);box.scrollTop=(n-2)*28
+}
+function paint(){
+  $('session').textContent=title
+  $('mode').textContent=demo?'演示数据':'自建批次'
+  $('mode').classList.toggle('live',!demo)
+  $('tags').replaceChildren()
+  menu.forEach((m,i)=>{let tag=el('div','tag');tag.append(el('b','',codeAt(i)),m.name,el('span','',money(m.price)));$('tags').append(tag)})
+  const raw=$('raw').value
+  const large=raw.length>60000||raw.split('\n').filter(s=>s.trim()&&norm(s)!=='#接龙').length>MAX
+  summary=tally(large?'':raw,menu)
+  const {ok,errors,totals,amount,count}=summary
+  const invalid=large||errors.length>0
+  lock=!!(invalid||!ok.length)
+  document.body.classList.toggle('blocked',lock)
+  for(const id of ['take','export','print']) if($(id))$(id).disabled=lock
+  $('status').textContent=large?'已超出批次容量':('已识别 '+ok.length+' 单'+(invalid?' · '+errors.length+' 行待核对':''))
+  $('status').classList.toggle('bad',invalid)
+  $('warnings').hidden=!invalid;$('warnings').replaceChildren()
+  if(large)$('warnings').append(para('每批最多 '+MAX+' 行订单、6 万字，请分批粘贴。本次没有计入任何订单。'))
+  if(!demo&&raw.split('\n').some(x=>demoRaw.split('\n').includes(x)&&x.trim())){
+    $('warnings').hidden=false
+    $('warnings').append(para('发现与演示完全相同的行，请检查是否混入示例。'))
+  }
+  errors.forEach(r=>$('warnings').append(action('第 '+r.line+' 行 · '+r.error,()=>selectLine(r.line))))
+  $('partial').hidden=!invalid||large
+  $('orders').textContent=ok.length;$('units').textContent=count;$('total').textContent=money(amount)
+  for (const id of ['total','units'])$(id).classList.toggle('long',$(id).textContent.length>6)
+  $('stock').replaceChildren()
+  menu.forEach((m,i)=>{
+    const cell=el('div','product t'+i%4),brand=el('div','pname'),name=el('div'),q=el('div','qty'),track=el('i'),bar=el('em')
+    name.append(el('b','',m.name),el('small','',money(m.price)+' / 件'));brand.append(el('span','code',codeAt(i)),name)
+    bar.style.width=(totals[i]/Math.max(1,...totals)*100)+'%';track.append(bar);q.append(el('b','',totals[i]),track)
+    cell.append(brand,q,el('strong','',money(m.price*totals[i])));$('stock').append(cell)
+  })
+  $('sumtip').textContent='共 '+totals.filter(n=>n>0).length+' 款有预订。应收按菜单单价计算，不含折扣和运费。'
+  const previous=packed;packed=new Set()
+  $('rows').replaceChildren()
+  for(const r of ok){
+    const row=el('div','packing'),check=el('input'),label=el('label'),customer=el('div'),k=lineKey(r)
+    check.type='checkbox';check.setAttribute('aria-label',r.name+' 已装袋');check.disabled=invalid
+    check.checked=previous.has(k)
+    function change(){r.packed=check.checked;row.classList.toggle('done',r.packed);if(r.packed)packed.add(k);else packed.delete(k)}
+    change()
+    check.onchange=()=>{change();dirty=true;updateProgress()}
+    label.append(check)
+    customer.append(el('b','',r.name),el('small','','原文第 '+r.line+' 行'))
+    row.append(label,customer,el('span','goods',orderText(r,menu)),el('span','note',r.note||'—'),el('strong','',money(r.amount)))
+    $('rows').append(row)
+  }
+  if(!ok.length)$('rows').append(para('粘贴符合格式的接龙后，这里会按人列出每一袋。','empty'))
+  updateProgress()
+}
+function loadBatch(raw,head,isDemo,menuData,marks=[]){
+  $('raw').value=raw;title=head;demo=isDemo;menu=menuData;packed=new Set(marks);dirty=false;paint()
+}
+function edit(){
+  if(demo){demo=false;title=today()}
+  dirty=true;paint()
+}
+function today(){const d=new Date();return (d.getMonth()+1)+'月'+d.getDate()+'日预订'}
+$('raw').oninput=edit
+$('erase').onclick=()=>{if($('raw').value)ask('清空接龙？','保留菜单和单价，移除本批订单与装袋标记。','清空',()=>{loadBatch('',demo?today():title,false,menu);dirty=true;updateProgress();$('raw').focus()})}
+$('example').onclick=()=>{
+  const fn=()=>loadBatch(demoRaw,'周六面包预订',true,demoMenu())
+  if(dirty||$('raw').value&&!demo)ask('载入示例？','将替换本批订单和菜单，未保存的更改会丢失。','载入示例',fn);else fn()
+}
+function batchDialog(fresh){
+  const f=field(fresh?today():title,32,'批次名称')
+  const l=el('label','','批次名称');l.append(f)
+  modal(fresh?'新建批次':'修改批次名',[l,para(fresh?'沿用当前菜单，清空接龙和装袋标记。请先保存需要的进度。':'例如「周六下午 · 门店自取」。','muted')],fresh?'开始新批次':'保存名称',()=>{
+    if(!f.value.trim())return '请填写批次名称'
+    if(fresh)loadBatch('',f.value.trim(),false,menu)
+    else {title=f.value.trim();demo=false}
+    dirty=true;paint()
+  });f.select()
+}
+$('start').onclick=()=>batchDialog(true);$('rename').onclick=()=>batchDialog(false)
+$('invitation').onclick=()=>copy([title,'',...menu.map((m,i)=>codeAt(i)+'  '+m.name+'  '+money(m.price)+'/件'),'','请一人一行，按「昵称 编号数量」接龙。','示例 小禾 '+(menu.length>1?'A2 B1':'A2')+' | 17点取','改数量请直接改原行。备注写在 | 后。','#接龙'].join('\n'))
+$('take').onclick=()=>{if(!lock)copy([title+' · 备货单',...menu.map((m,i)=>m.name+' × '+summary.totals[i]),'共 '+summary.ok.length+' 单 / '+summary.count+' 件'].join('\n'))}
+$('help').onclick=()=>modal('小炉单使用说明',[
+  para('① 开团','title'),para(MAX===3?'固定菜单，每批可试 3 行。可改写示例或清空后重新粘贴。':'新建批次，编辑菜单和单价，再复制开团文案发群。每批限 500 行。发出后请保持编号和单价不变。'),
+  para('② 收单','title'),para('只贴最终接龙的名单部分。每行写一个不含空格的昵称，空一格后写 A2 B1 或 海盐卷2 原味贝果1。可带序号。含数字的品名用编号下单。备注写在 | 后，备注里写的商品不会计数。'),
+  para('③ 检查并分装','title'),para('点提示可定位问题。重名请手工合并或区分，必须核对总行数、品名、数量与金额后再备货。装好一袋勾一人。这里只算应收，未核实付款。'),
+  para(MAX===3?'体验版没有存档、导出和打印按钮。':'④ 保存或导出','title'),
+  para(MAX===3?'只在本页计算，不会自动读取消息。':'关闭前手动保存 JSON 存档，下次点「打开存档」。CSV 用于查看，无法恢复进度。存档和 CSV 均为明文，请妥善保管。修改原文可能清除受影响订单的装袋勾选。')
+])
+
+loadBatch(demoRaw,title,true,menu)
+
+</script>
+</body>
+</html>
